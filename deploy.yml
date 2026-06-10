@@ -1,0 +1,28 @@
+name: Deploy RoarLive Backend
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'backend/**'
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - uses: actions/checkout@v3
+      
+      - name: Deploy to VPS
+        uses: appleboy/ssh-action@master
+        with:
+          host: 159.89.2.237
+          username: root
+          key: ${{ secrets.VPS_SSH_KEY }}
+          script: |
+            cd /root/roarlive
+            git pull origin main
+            cd backend
+            pip3 install -r requirements.txt --break-system-packages
+            systemctl restart roarlive
+            echo "Deployed successfully"
